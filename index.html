@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="peach">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#fff6f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="量体表">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>量体小本本 · Measurement Sheet</title>
+<style>
+:root{--bg:#fff6f0;--card:#fff;--ink:#3d2c29;--muted:#97807a;--accent:#ff7f57;--accent-ink:#fff;--soft:#ffe6da;--line:#f4dcd0;--ok:#3fae7a;--warn:#c9741a;--warn-bg:#fff1dc;--shadow:0 6px 18px rgba(255,127,87,.10)}
+[data-theme=mint]{--bg:#eefaf5;--card:#fff;--ink:#1e3a32;--muted:#6c8c82;--accent:#22ab84;--soft:#d5f3e8;--line:#cdeade;--shadow:0 6px 18px rgba(34,171,132,.10)}
+[data-theme=night]{--bg:#17161c;--card:#24232c;--ink:#f4efea;--muted:#a6a1b1;--accent:#ffab85;--accent-ink:#2a1a14;--soft:#3b3036;--line:#383642;--ok:#6fd3a2;--warn:#ffc473;--warn-bg:#3d3222;--shadow:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+i{font-style:normal}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px 6px}
+.top h1{flex:1;min-width:0;margin:0;font-size:clamp(17px,5.2vw,20px);line-height:1.2}
+.top h1 small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:.3px}
+.pill{flex:none;white-space:nowrap;height:36px;min-width:44px;padding:0 12px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}
+.prog{padding:0 16px 8px;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar b{display:block;height:100%;width:0;border-radius:4px;background:var(--accent);transition:width .3s}
+.tabs{position:relative;display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:7px 13px;border-radius:18px;background:var(--card);border:1px solid var(--line);font-size:15px;font-weight:600;white-space:nowrap}
+.tab small{font-size:11px;font-weight:500;color:var(--muted);margin-left:3px}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.tab.on small{color:inherit;opacity:.85}
+.tab.full:not(.on){border-color:var(--ok)}
+.tab.full:not(.on) small{color:var(--ok)}
+
+main{padding:14px 14px calc(104px + env(safe-area-inset-bottom))}
+.intro{background:var(--soft);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.intro h2{margin:0 0 4px;font-size:18px}
+.intro p{margin:4px 0}
+.intro ol{margin:8px 0;padding-left:22px}
+.intro li{margin:5px 0}
+.stitle{display:flex;align-items:baseline;gap:8px;margin:4px 4px 10px}
+.stitle h2{margin:0;font-size:22px}
+.stitle span{font-size:13px;color:var(--muted)}
+.snote{margin:-4px 4px 12px;font-size:14px;color:var(--muted)}
+
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:14px 14px 12px;margin-bottom:12px;box-shadow:var(--shadow);scroll-margin-top:170px}
+.card.done{border-color:var(--ok)}
+.chead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.no{flex:none;width:26px;height:26px;border-radius:13px;background:var(--soft);font-size:13px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.names{flex:1;min-width:0}
+.names b{display:block;font-size:18px;line-height:1.3}
+.names i{display:block;font-size:13px;color:var(--muted)}
+.tick{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ok);color:#fff;font-weight:700;display:grid;place-items:center;visibility:hidden}
+.card.done .tick{visibility:visible}
+.how{margin:-2px 0 10px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.row{display:grid;grid-template-columns:1fr;gap:10px}
+.row.two{grid-template-columns:1fr 1fr}
+.field{display:block;min-width:0}
+.lab{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 4px 4px}
+.box{display:flex;align-items:center;height:54px;border-radius:14px;background:var(--bg);border:2px solid var(--line);padding:0 12px}
+.box:focus-within{border-color:var(--accent)}
+.box input{flex:1;min-width:0;width:100%;border:0;outline:0;background:none;color:var(--ink);font-family:inherit;font-size:24px;font-weight:700;line-height:1.2;padding:0}
+.box input::placeholder{font-size:15px;font-weight:500;color:var(--muted);opacity:.7}
+.box em{font-style:normal;font-size:14px;font-weight:600;color:var(--muted);margin-left:6px}
+.same{margin:8px 0 0 4px;font-size:13.5px;font-weight:600;color:var(--accent);padding:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{flex:1 1 30%;min-height:54px;padding:6px 10px;border-radius:14px;background:var(--bg);border:2px solid var(--line);text-align:center}
+.chip b{display:block;font-size:16px}
+.chip i{display:block;font-size:11.5px;color:var(--muted)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.on i{color:inherit;opacity:.9}
+.mode{margin-top:10px}
+.mode .chip{min-height:44px}
+.extra{margin-top:10px}
+textarea{width:100%;min-height:84px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:10px 12px;outline:0;resize:vertical}
+textarea:focus{border-color:var(--accent)}
+.warn{margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-size:13.5px;font-weight:600}
+
+.sbox{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;margin-bottom:12px}
+.sbox h3{margin:10px 0 4px;font-size:16px}
+.srow{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px dashed var(--line);width:100%;text-align:left}
+.srow b{display:block;font-size:15px}
+.srow i{display:block;font-size:12px;color:var(--muted)}
+.srow .val{flex:none;max-width:58%;text-align:right;font-size:14.5px;font-weight:700}
+.srow .val i{font-weight:500}
+.srow.miss .val{color:var(--accent);font-weight:600}
+.banner{border-radius:16px;padding:12px 14px;margin-bottom:12px;background:var(--soft);font-weight:600}
+.acts{display:grid;gap:10px;margin:14px 0}
+.btn{height:54px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:none;color:var(--muted);font-size:14px;font-weight:600;height:44px}
+.tip{font-size:13px;color:var(--muted);margin:8px 4px}
+.daterow{display:flex;align-items:center;gap:10px;margin:0 4px 12px;font-size:14px;color:var(--muted)}
+.daterow input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}
+
+footer{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+footer .wrap{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+footer .btn:disabled{opacity:.35}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:22px;font-size:15px;font-weight:600;z-index:9;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1><span id="title"></span><small id="subtitle"></small></h1>
+    <button class="pill" id="langBtn" type="button"></button>
+    <button class="pill" id="themeBtn" type="button" aria-label="Theme">🎨</button>
+  </div>
+  <div class="prog"><div class="bar"><b id="barFill"></b></div><span id="progText"></span></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap">
+  <button class="btn ghost" id="prevBtn" type="button"></button>
+  <button class="btn" id="nextBtn" type="button"></button>
+</div></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const num=(id,zh,en,hz,he,min,max,o={})=>({id,zh,en,hz,he,min,max,type:'num',unit:'cm',...o});
+const lr=(id,zh,en,hz,he,min,max,o={})=>num(id,zh,en,hz,he,min,max,{...o,type:'lr'});
+const pick=(id,zh,en,hz,he,opts,o={})=>({id,zh,en,hz,he,opts,type:'choice',...o});
+const spec=(id,zh,en,hz,he,o={})=>num(id,zh,en,hz,he,null,null,o);
+const girth={girth:true};
+
+const SECTIONS=[
+{id:'torso',emoji:'👔',zh:'上身',en:'Torso',items:[
+  num('neck','领围','Neck','脖子根部（衬衫领子的位置）贴着皮肤量一圈，不要塞手指。','Around the base of the neck where a shirt collar sits. Snug, no finger under the tape.',30,50),
+  num('shoulder','总肩宽','Shoulder width','从后面量：左肩骨最外点到右肩骨最外点，软尺顺着后背走。','Across the back, from one shoulder-bone tip to the other.',36,56),
+  num('shoulder1','小肩宽（单肩）','Single shoulder','脖子侧面根部，量到同一侧肩骨最外点。','From the side of the neck base to the shoulder-bone tip.',10,20),
+  num('chest','胸围','Chest','腋下、胸部最厚的地方水平量一圈。手臂自然放下，正常呼吸。','Around the fullest part of the chest, under the armpits. Arms down, normal breath.',70,140),
+  num('overarm','连臂胸围','Overarm chest','两只手臂自然贴着身体，连手臂一起，在胸最宽处水平量一圈。','Around the chest AND both arms, arms relaxed at the sides.',90,165),
+  num('underchest','下胸围','Under-chest (ribcage)','胸肌正下方、肋骨的位置水平量一圈。','Around the ribcage just below the pecs.',60,130),
+  num('frontchest','前胸宽','Front chest width','前面：左腋窝褶到右腋窝褶的直线宽度。','Front, armpit crease to armpit crease.',28,50),
+  num('backwidth','后背宽','Across-back width','后面：左腋窝褶到右腋窝褶的宽度（肩胛骨位置）。','Back, armpit crease to armpit crease across the shoulder blades.',30,52),
+  num('waist','腰围（最细处）','Natural waist','腰最细的地方水平量一圈（肋骨下面、胯骨上面）。','Around the narrowest part of the torso, above the hip bones.',55,140),
+  num('belly','肚围','Stomach','肚脐附近、肚子最鼓的地方水平量一圈，不要吸肚子。','Around the fullest part of the belly near the navel. Don\u2019t suck in.',60,150),
+  num('backlen','背长（后腰节）','Back waist length','后颈最凸的那块骨头，顺着脊柱量到腰最细处。','From the bone at the base of the neck (C7) down the spine to the natural waist.',35,55),
+  num('jacketlen','后衣长参考','Jacket length (reference)','后颈最凸的骨头，往下量到屁股最下缘。','From the C7 neck bone down to the bottom of the seat.',60,95),
+  num('frontlen','前中长','Front neck to waist','锁骨中间的小窝，往下量到腰线。','From the hollow between the collarbones down to the natural waist.',28,50),
+]},
+{id:'arms',emoji:'💪',zh:'手臂',en:'Arms',nz:'左右两边都量一下。',ne:'Measure both left and right.',items:[
+  lr('sleevecb','后中袖长（衬衫用）','Shirt sleeve (centre back)','后颈中间 → 过肩骨 → 手肘微弯 → 量到手腕骨。','Centre back of neck → over the shoulder → slightly bent elbow → wrist bone.',70,100),
+  lr('sleeve','袖长','Outer sleeve','手臂自然放下，肩骨最外点顺着手臂外侧量到手腕骨。','Shoulder-bone tip down the outside of the relaxed arm to the wrist bone.',50,72),
+  lr('sleevein','内袖长','Underarm sleeve','腋窝最底下，顺着手臂内侧量到手腕。','From the armpit down the inside of the arm to the wrist.',38,58),
+  num('armhole','袖窿围（臂根围）','Armhole','软尺从腋下穿过，绕肩膀和手臂连接的地方量一圈。','Loop the tape through the armpit and around the shoulder joint.',35,60),
+  lr('bicep','上臂围 · 放松','Bicep, relaxed','手臂自然放下，上臂最粗的地方量一圈。','Around the fullest part of the upper arm, relaxed.',22,50),
+  lr('bicepflex','上臂围 · 用力','Bicep, flexed','屈肘握拳用力，量最鼓的地方一圈。','Around the peak of the flexed bicep.',24,55),
+  lr('forearm','小臂围','Forearm','小臂最粗的地方量一圈。','Around the fullest part of the forearm.',20,40),
+  lr('wrist','手腕围','Wrist','贴着手腕骨凸起的地方量一圈。','Around the wrist, right over the wrist bone.',13,23),
+]},
+{id:'legs',emoji:'👖',zh:'下身',en:'Legs',nz:'光脚站直，口袋掏空。',ne:'Barefoot, standing straight, pockets empty.',items:[
+  num('pwaist','裤腰围','Trouser waist','平时穿裤子、系皮带的位置贴着量一圈（大约肚脐下 3–5 厘米）。','Around where trousers are actually worn (about 3–5 cm below the navel).',60,140),
+  num('hip','臀围','Seat / hips','双脚并拢，屁股最翘的地方水平量一圈。','Feet together, around the fullest part of the seat.',75,140),
+  num('urise','通裆（前腰到后腰）','Total rise (U-crotch)','从前面裤腰的位置，穿过裆下，量到后面裤腰的位置。','From the front waistband position, through the legs, up to the back waistband position.',55,95),
+  num('frise','前裆（前浪）','Front rise','裆底往上，量到前面裤腰的位置。','From the crotch point up to the front waistband position.',20,40),
+  num('brise','后裆（后浪）','Back rise','裆底往上，量到后面裤腰的位置。','From the crotch point up to the back waistband position.',28,50),
+  lr('thigh','大腿根围','Upper thigh','紧挨着裆下面、大腿最粗的地方水平量一圈。','Around the fullest part of the thigh, just below the crotch.',40,80),
+  lr('midthigh','大腿中围','Mid-thigh','裆底到膝盖的正中间量一圈。','Around the thigh halfway between crotch and knee.',35,70),
+  lr('knee','膝围','Knee','绕膝盖骨正中间量一圈。','Around the middle of the kneecap.',30,50),
+  lr('calf','小腿围','Calf','小腿肚最粗的地方水平量一圈。','Around the fullest part of the calf.',28,52),
+  num('ankle','脚踝围','Ankle','脚踝骨上面最细的地方量一圈。','Around the narrowest point just above the ankle bone.',17,30),
+  num('inseama','下裆长 · 到脚踝','Inseam to ankle bone','裆底顺着腿内侧，量到内侧脚踝骨。','From the crotch down the inside leg to the inner ankle bone.',60,92),
+  num('inseamf','下裆长 · 到地面','Inseam to floor','光脚站直，裆底垂直量到地面。','Barefoot, from the crotch straight down to the floor.',65,100),
+  num('outa','裤长（外侧）· 到脚踝','Outseam to ankle bone','从平时裤腰的位置，顺着腿外侧量到外侧脚踝骨。','From the trouser-waist position down the outside leg to the outer ankle bone.',85,118),
+  num('outf','裤长（外侧）· 到地面','Outseam to floor','光脚站直，从平时裤腰的位置顺着腿外侧量到地面。','Barefoot, from the trouser-waist position down the outside leg to the floor.',90,125),
+]},
+{id:'extras',emoji:'🧢',zh:'头手脚',en:'Head · Hands · Feet',items:[
+  num('height','身高（光脚）','Height, barefoot','光脚站直量。','Standing straight, no shoes.',150,210),
+  num('weight','体重（有秤再填）','Weight (optional)','没有秤可以不填。','Skip if there is no scale.',40,160,{unit:'kg',optional:true}),
+  num('head','头围','Head','眉毛上方、耳朵上方，绕头最宽处量一圈（买帽子用）。','Around the head just above the eyebrows and ears (for hats).',50,66),
+  num('temple','脸宽（两边太阳穴）','Temple to temple','左右太阳穴之间的直线宽度（买眼镜用）。','Straight width between the temples (for glasses).',11,18,{mm:true}),
+  lr('handc','手掌围','Hand circumference','不算大拇指，绕手掌最宽处（指根关节）量一圈（买手套用）。','Around the knuckles of the palm, thumb excluded (for gloves).',17,28),
+  lr('handl','手长','Hand length','手腕横纹量到中指指尖。','From the wrist crease to the tip of the middle finger.',15,23),
+  lr('footl','脚长','Foot length','光脚站在纸上，脚后跟到最长脚趾尖的直线距离。','Standing on paper, heel to the tip of the longest toe.',21,32,{mm:true}),
+  lr('footw','脚宽','Foot width','站着（踩实），前脚掌最宽处的直线宽度。','Standing, straight width across the widest part of the forefoot.',7.5,13,{mm:true}),
+  lr('footg','脚掌围','Foot ball girth','站着（踩实），绕前脚掌最宽处量一圈。','Standing, tape around the widest part of the forefoot.',19,31,{mm:true}),
+]},
+{id:'shape',emoji:'🧍',zh:'体型',en:'Build',nz:'师傅看一眼，点一下就行。',ne:'Tailor\u2019s judgement — just tap one.',items:[
+  pick('slope','肩型','Shoulder slope','','',[['normal','正常','Normal'],['sloped','溜肩','Sloped'],['square','平肩','Square']]),
+  pick('drop','高低肩','Dropped shoulder','','',[['none','没有','None'],['left','左肩低','Left lower'],['right','右肩低','Right lower']],
+    {extra:{f:'dropamt',when:['left','right'],zh:'低多少',en:'How much lower'}}),
+  pick('posture','体态','Posture','','',[['normal','正常','Normal'],['erect','挺胸','Erect'],['stoop','驼背前倾','Stooped']]),
+  pick('bellyshape','肚型','Stomach shape','','',[['flat','平','Flat'],['slight','微凸','Slight'],['full','凸肚','Prominent']]),
+  pick('seatshape','臀型','Seat shape','','',[['flat','平臀','Flat'],['normal','正常','Normal'],['full','翘臀','Prominent']]),
+  {id:'notes',type:'text',optional:true,zh:'师傅备注（可不填）','en':'Tailor\u2019s notes (optional)',hz:'其他要注意的体型特点，可以写在这里。',he:'Anything else worth noting about the build.'},
+]},
+{id:'tux',emoji:'🤵',zh:'礼服成衣',en:'Tuxedo specs',
+ nz:'麻烦照着您留档的单子，抄一下之前那套礼服的<b>成衣尺寸</b>。带“围”的请点选是“整圈”还是“平铺单面”。',
+ ne:'Finished garment measurements of the tuxedo, copied from the tailor\u2019s order card. For girths, tap whether it is the full circumference or laid flat (half).',items:[
+  spec('gchest','上衣胸围','Jacket chest','','',girth),
+  spec('gwaist','上衣腰围','Jacket waist','','',girth),
+  spec('gshoulder','上衣肩宽','Jacket shoulders','',''),
+  spec('glength','后衣长（不含领）','Jacket back length','后领缝往下量到下摆。','From the collar seam down to the hem.'),
+  lr('gsleeve','上衣袖长','Jacket sleeve','','',null,null),
+  spec('gpwaist','裤腰围','Trouser waist','','',girth),
+  spec('gfrise','前裆（前浪，含腰头）','Trouser front rise','','Including the waistband.'),
+  spec('gbrise','后裆（后浪，含腰头）','Trouser back rise','','Including the waistband.'),
+  spec('gthigh','横裆（大腿围）','Trouser thigh','','',girth),
+  spec('gknee','膝围','Trouser knee','','',girth),
+  spec('ghem','脚口','Trouser hem opening','','',girth),
+  spec('ginseam','裤内长（下裆长）','Trouser inseam','',''),
+  spec('goutseam','裤长（外侧，含腰头）','Trouser outseam','','Including the waistband.'),
+]},
+];
+const ITEM={};SECTIONS.forEach((s,i)=>s.items.forEach(it=>{ITEM[it.id]=it;it.page=i}));
+const SUM=SECTIONS.length;
+
+const T={
+zh:{title:'📏 量体小本本',sub:'MEASUREMENT SHEET',lang:'EN',filled:(a,b)=>`已填 ${a}/${b}`,prev:'← 上一页',next:'下一页 →',toSum:'看结果 →',back:'← 返回修改',sum:'结果',
+  L:'左',R:'右',same:'右边和左边一样 →',ph:'填数字',full:'整圈',flat:'平铺单面',
+  small:'这个数偏小，是不是填成英寸或市寸了？请用厘米 (cm)。',mm:'这个数偏大，是不是填成毫米了？请用厘米 (cm)。',odd:'这个数看起来不太对，麻烦再确认一下（单位：厘米）。',oddkg:'这个数看起来不太对，麻烦再确认一下（单位：公斤）。',needMode:'请点选：整圈，还是平铺单面？',
+  hi:'师傅您好！🙏',introP:'麻烦您帮我量一套全身尺寸，我以后网上买衣服对尺码用。',
+  rules:['全部量<b>净尺寸</b>：软尺贴着身体，<b>不加放量</b>，不塞手指。','单位统一用<b>厘米 (cm)</b>，不要用市寸。','填数字或点一下选项就行，会<b>自动保存</b>。'],thanks:'辛苦啦，谢谢师傅！',
+  sumTitle:'量体结果',missing:k=>`还有 ${k} 项没填，点一下就能跳过去补。`,allDone:'🎉 全部填完啦！辛苦师傅，非常感谢！',notFilled:'没填 ›',
+  copy:'📋 复制全部',share:'📤 发送 / 分享',csv:'⬇️ 下载表格 (CSV)',clear:'🗑 清空重填',clearQ:'确定要清空所有数字吗？清空后不能恢复。',copied:'已复制 ✓',copyFail:'复制失败，请长按文字手动复制',cleared:'已清空',date:'日期',
+  tip:'提示：数据只存在这台手机的这个浏览器里。量完请点“复制全部”，粘贴到备忘录留底。'},
+en:{title:'📏 Measurements',sub:'量体小本本',lang:'中文',filled:(a,b)=>`${a}/${b} done`,prev:'← Back',next:'Next →',toSum:'See results →',back:'← Back to edit',sum:'Results',
+  L:'Left',R:'Right',same:'Right same as left →',ph:'number',full:'Full',flat:'Flat (half)',
+  small:'That looks small — entered in inches or Chinese cun? Please use cm.',mm:'That looks large — entered in mm? Please use cm.',odd:'That looks unusual — please double-check (unit: cm).',oddkg:'That looks unusual — please double-check (unit: kg).',needMode:'Please tap: full circumference or laid flat?',
+  hi:'Hello! 🙏',introP:'Please take a full set of body measurements — I\u2019ll use them to check size charts when shopping online.',
+  rules:['All <b>net body</b> measurements: tape snug, <b>no ease added</b>, no finger under the tape.','Everything in <b>centimetres (cm)</b>.','Type a number or tap an option — it <b>saves automatically</b>.'],thanks:'Thank you so much!',
+  sumTitle:'Results',missing:k=>`${k} still empty — tap one to jump to it.`,allDone:'🎉 All done — thank you!',notFilled:'empty ›',
+  copy:'📋 Copy everything',share:'📤 Send / Share',csv:'⬇️ Download spreadsheet (CSV)',clear:'🗑 Clear everything',clearQ:'Clear all numbers? This cannot be undone.',copied:'Copied ✓',copyFail:'Copy failed — select the text manually',cleared:'Cleared',date:'Date',
+  tip:'Note: the data lives only in this browser on this phone. When finished, tap “Copy everything” and paste it into Notes as a backup.'}
+};
+const THEMES=['peach','mint','night'],THEME_BG={peach:'#fff6f0',mint:'#eefaf5',night:'#17161c'};
+const KEY='tailor-measure-v1';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+let S={v:{},lang:'zh',theme:'peach',page:0,date:''};
+try{const raw=JSON.parse(localStorage.getItem(KEY)||'null');if(raw&&typeof raw==='object')S={...S,...raw,v:{...(raw.v||{})}}}catch(e){}
+if(!THEMES.includes(S.theme))S.theme='peach';
+if(S.lang!=='en')S.lang='zh';
+if(!(S.page>=0&&S.page<=SUM))S.page=0;
+if(!S.date)S.date=today();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=()=>T[S.lang];
+const two=(zh,en)=>S.lang==='zh'?[zh,en]:[en,zh];
+const val=f=>(S.v[f]||'').trim();
+const fields=it=>it.type==='lr'?[it.id+'_L',it.id+'_R']:[it.id];
+const isDone=it=>fields(it).every(f=>val(f)!=='');
+const counted=s=>s.items.filter(it=>!it.optional);
+
+function norm(s){
+  s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[。．，,、·]/g,'.').replace(/[^0-9.]/g,'');
+  const i=s.indexOf('.');
+  if(i>=0)s=s.slice(0,i+1)+s.slice(i+1).replace(/\./g,'');
+  return s.slice(0,6);
+}
+function check(it,v){
+  const n=parseFloat(v);
+  if(v===''||isNaN(n)||it.min==null)return '';
+  const ok=x=>x>=it.min&&x<=it.max;
+  if(ok(n))return '';
+  if(it.unit==='kg')return t().oddkg;
+  if(ok(n*2.54)||ok(n*3.3333))return t().small;
+  if(ok(n/10))return t().mm;
+  return t().odd;
+}
+
+function inputHTML(it,f,lab){
+  return `<label class="field">${lab?`<span class="lab">${lab}</span>`:''}<span class="box"><input class="num" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="6" data-f="${f}" value="${esc(S.v[f]||'')}" placeholder="${t().ph}"><em>${it.unit||'cm'}</em></span></label>`;
+}
+function chipsHTML(f,opts,cls){
+  return `<div class="chips ${cls||''}" data-f="${f}">${opts.map(([v,zh,en])=>{const[p,s]=two(zh,en);return `<button type="button" class="chip${S.v[f]===v?' on':''}" data-v="${v}"><b>${p}</b><i>${s}</i></button>`}).join('')}</div>`;
+}
+function cardHTML(it,idx){
+  const[p,s]=two(it.zh,it.en),how=S.lang==='zh'?it.hz:it.he;
+  let body='';
+  if(it.type==='num'){
+    body=`<div class="row">${inputHTML(it,it.id)}</div>`;
+    if(it.girth)body+=chipsHTML(it.id+'_mode',[['full','整圈','Full'],['flat','平铺单面','Flat (half)']],'mode');
+  }else if(it.type==='lr'){
+    body=`<div class="row two">${inputHTML(it,it.id+'_L',t().L)}${inputHTML(it,it.id+'_R',t().R)}</div><button type="button" class="same">${t().same}</button>`;
+  }else if(it.type==='choice'){
+    body=chipsHTML(it.id,it.opts);
+    if(it.extra){const[xp]=two(it.extra.zh,it.extra.en);body+=`<div class="extra" ${it.extra.when.includes(S.v[it.id])?'':'hidden'}>${inputHTML({unit:'cm'},it.extra.f,xp)}</div>`}
+  }else{
+    body=`<textarea data-f="${it.id}" rows="3">${esc(S.v[it.id]||'')}</textarea>`;
+  }
+  return `<section class="card" id="c-${it.id}" data-id="${it.id}"><div class="chead"><span class="no">${idx}</span><div class="names"><b>${p}</b><i>${s}</i></div><span class="tick">✓</span></div>${how?`<p class="how">${how}</p>`:''}${body}<p class="warn" hidden></p></section>`;
+}
+function refreshCard(el){
+  const it=ITEM[el.dataset.id];if(!it)return;
+  el.classList.toggle('done',isDone(it));
+  const msgs=[];
+  if(it.type==='lr'){
+    [['_L',t().L],['_R',t().R]].forEach(([sfx,lab])=>{const m=check(it,val(it.id+sfx));if(m)msgs.push(lab+'：'+m)});
+  }else if(it.type==='num'){
+    const m=check(it,val(it.id));if(m)msgs.push(m);
+    if(it.girth&&val(it.id)&&!val(it.id+'_mode'))msgs.push(t().needMode);
+  }
+  const w=el.querySelector('.warn');
+  w.hidden=!msgs.length;w.textContent=msgs.length?'⚠️ '+msgs.join(' '):'';
+}
+function refreshProgress(){
+  let d=0,n=0;
+  SECTIONS.forEach((s,i)=>{
+    const c=counted(s),k=c.filter(isDone).length;d+=k;n+=c.length;
+    const tab=document.querySelector(`.tab[data-p="${i}"]`);
+    if(tab){tab.querySelector('small').textContent=k+'/'+c.length;tab.classList.toggle('full',k===c.length)}
+  });
+  $('barFill').style.width=(n?d/n*100:0)+'%';
+  $('progText').textContent=t().filled(d,n);
+}
+
+const inch=n=>(n/2.54).toFixed(1);
+function fmt(it,v){
+  const n=parseFloat(v);if(isNaN(n))return esc(v);
+  if(it.unit==='kg')return `${v} kg <i>(${Math.round(n*2.20462)} lb)</i>`;
+  return `${v} cm <i>(${it.mm?Math.round(n*10)+' mm · ':''}${inch(n)} in)</i>`;
+}
+function optLabel(it,v){const o=it.opts.find(o=>o[0]===v);return o?two(o[1],o[2]).join(' · '):''}
+function valueHTML(it){
+  if(it.type==='lr'){
+    const a=val(it.id+'_L'),b=val(it.id+'_R');if(!a&&!b)return '';
+    return `${t().L} ${a?fmt(it,a):'—'}<br>${t().R} ${b?fmt(it,b):'—'}`;
+  }
+  const v=val(it.id);if(!v)return '';
+  if(it.type==='choice'){const x=it.extra&&it.extra.when.includes(v)&&val(it.extra.f);return esc(optLabel(it,v))+(x?` <i>(${esc(x)} cm)</i>`:'')}
+  if(it.type==='text')return esc(v);
+  const m=val(it.id+'_mode');
+  return fmt(it,v)+(it.girth&&m?`<br><i>${m==='full'?two('整圈','Full').join(' · '):two('平铺单面','Flat (half)').join(' · ')}</i>`:'');
+}
+function summaryHTML(){
+  const miss=SECTIONS.reduce((k,s)=>k+counted(s).filter(it=>!isDone(it)).length,0);
+  let h=`<div class="stitle"><h2>📋 ${t().sumTitle}</h2></div>`;
+  h+=`<div class="banner">${miss?t().missing(miss):t().allDone}</div>`;
+  h+=`<label class="daterow">${t().date}<input type="date" id="dateInput" value="${esc(S.date)}"></label>`;
+  SECTIONS.forEach(s=>{
+    const[p,q]=two(s.zh,s.en);
+    h+=`<div class="sbox"><h3>${s.emoji} ${p} <span style="font-weight:500;font-size:12px;color:var(--muted)">${q}</span></h3>`;
+    s.items.forEach(it=>{
+      const[a,b]=two(it.zh,it.en),v=valueHTML(it),done=isDone(it);
+      if(!v&&it.optional)return;
+      h+=`<button type="button" class="srow${done?'':' miss'}" data-jump="${it.id}"><span><b>${a}</b><i>${b}</i></span><span class="val">${v||''}${done?'':(v?'<br>':'')+t().notFilled}</span></button>`;
+    });
+    h+='</div>';
+  });
+  h+=`<div class="acts"><button type="button" class="btn" data-act="copy">${t().copy}</button>`;
+  if(navigator.share)h+=`<button type="button" class="btn ghost" data-act="share">${t().share}</button>`;
+  h+=`<button type="button" class="btn ghost" data-act="csv">${t().csv}</button></div><p class="tip">${t().tip}</p><button type="button" class="btn danger" data-act="clear" style="width:100%">${t().clear}</button>`;
+  return h;
+}
+
+/* Export is English-first so it can be pasted straight into notes / size charts. */
+function plain(it,v){
+  const n=parseFloat(v);if(isNaN(n))return v;
+  if(it.unit==='kg')return `${v} kg (${Math.round(n*2.20462)} lb)`;
+  return `${v} cm (${inch(n)} in${it.mm?', '+Math.round(n*10)+' mm':''})`;
+}
+function exportText(){
+  const out=['📏 BODY MEASUREMENTS 全身量体数据','Date 日期: '+S.date,'Body numbers are net/snug (no ease added). 净尺寸，未加放量。'];
+  SECTIONS.forEach(s=>{
+    const rows=[];
+    s.items.forEach(it=>{
+      const name=`${it.en} ${it.zh}`;
+      if(it.type==='lr'){
+        const a=val(it.id+'_L'),b=val(it.id+'_R');if(!a&&!b)return;
+        rows.push(`${name}: L ${a?plain(it,a):'—'} / R ${b?plain(it,b):'—'}`);return;
+      }
+      const v=val(it.id);if(!v)return;
+      if(it.type==='choice'){
+        const o=it.opts.find(o=>o[0]===v),x=it.extra&&it.extra.when.includes(v)&&val(it.extra.f);
+        rows.push(`${name}: ${o?o[2]+' '+o[1]:v}${x?` (${x} cm)`:''}`);
+      }else if(it.type==='text')rows.push(`${name}: ${v}`);
+      else{
+        const m=val(it.id+'_mode');
+        rows.push(`${name}: ${plain(it,v)}${it.girth?(m==='full'?' — full circumference 整圈':m==='flat'?' — laid flat/half 平铺单面':' — full or flat not specified'):''}`);
+      }
+    });
+    if(rows.length)out.push('',`【${s.en} ${s.zh}】`,...rows);
+  });
+  return out.join('\n');
+}
+function exportCSV(){
+  const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+  const rows=[['Section','Measurement','中文','Side','Value','Unit','Inches','Note']];
+  SECTIONS.forEach(s=>s.items.forEach(it=>{
+    const add=(side,v,note)=>{const n=parseFloat(v),u=it.type==='choice'||it.type==='text'?'':(it.unit||'cm');rows.push([s.en,it.en,it.zh,side,v,u,u==='cm'&&!isNaN(n)?(n/2.54).toFixed(2):'',note||''])};
+    if(it.type==='lr'){[['L','_L'],['R','_R']].forEach(([side,sfx])=>{const v=val(it.id+sfx);if(v)add(side,v)});return}
+    const v=val(it.id);if(!v)return;
+    if(it.type==='choice'){const o=it.opts.find(o=>o[0]===v),x=it.extra&&it.extra.when.includes(v)&&val(it.extra.f);add('',o?o[2]:v,x?x+' cm':'')}
+    else add('',v,it.girth?(val(it.id+'_mode')||''):'');
+  }));
+  return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+
+let toastTimer;
+function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1800)}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,text.length);
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  ta.remove();return ok;
+}
+
+function render(){
+  const root=document.documentElement,L=t();
+  root.dataset.theme=S.theme;root.lang=S.lang==='zh'?'zh-CN':'en';
+  document.querySelector('meta[name=theme-color]').content=THEME_BG[S.theme];
+  $('title').textContent=L.title;$('subtitle').textContent=L.sub;$('langBtn').textContent=L.lang;
+  $('tabs').innerHTML=SECTIONS.map((s,i)=>`<button type="button" class="tab${i===S.page?' on':''}" data-p="${i}">${s.emoji} ${S.lang==='zh'?s.zh:s.en}<small></small></button>`).join('')+`<button type="button" class="tab${S.page===SUM?' on':''}" data-p="${SUM}">📋 ${L.sum}</button>`;
+  const main=$('main');
+  if(S.page===SUM)main.innerHTML=summaryHTML();
+  else{
+    const s=SECTIONS[S.page],[p,q]=two(s.zh,s.en),note=S.lang==='zh'?s.nz:s.ne;
+    let h='';
+    if(S.page===0)h+=`<div class="intro"><h2>${L.hi}</h2><p>${L.introP}</p><ol>${L.rules.map(r=>`<li>${r}</li>`).join('')}</ol><p>${L.thanks}</p></div>`;
+    h+=`<div class="stitle"><h2>${s.emoji} ${p}</h2><span>${q}</span></div>`;
+    if(note)h+=`<p class="snote">${note}</p>`;
+    h+=s.items.map((it,i)=>cardHTML(it,i+1)).join('');
+    main.innerHTML=h;
+    main.querySelectorAll('.card').forEach(refreshCard);
+  }
+  $('prevBtn').textContent=S.page===SUM?L.back:L.prev;$('prevBtn').disabled=S.page===0;
+  $('nextBtn').textContent=S.page===SUM-1?L.toSum:L.next;$('nextBtn').hidden=S.page===SUM;
+  document.querySelector('footer .wrap').style.gridTemplateColumns=S.page===SUM?'1fr':'';
+  refreshProgress();
+  const on=document.querySelector('.tab.on');
+  if(on){const tabs=$('tabs');tabs.scrollLeft=on.offsetLeft-(tabs.clientWidth-on.offsetWidth)/2}
+}
+function go(p){S.page=Math.max(0,Math.min(SUM,p));save();render();window.scrollTo(0,0)}
+
+const main=$('main');
+function onEdit(e){
+  const el=e.target,f=el.dataset&&el.dataset.f;
+  if(el.id==='dateInput'){S.date=el.value||today();save();return}
+  if(!f)return;
+  if(el.classList.contains('num')&&!e.isComposing){const v=norm(el.value);if(v!==el.value)el.value=v}
+  S.v[f]=el.value;save();
+  const c=el.closest('.card');if(c)refreshCard(c);
+  refreshProgress();
+}
+main.addEventListener('input',onEdit);
+main.addEventListener('change',onEdit);
+main.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!e.target.classList.contains('num'))return;
+  e.preventDefault();
+  const all=[...main.querySelectorAll('input.num')].filter(x=>x.offsetParent),i=all.indexOf(e.target);
+  if(all[i+1])all[i+1].focus();else e.target.blur();
+});
+main.addEventListener('click',async e=>{
+  const chip=e.target.closest('.chip');
+  if(chip){
+    const g=chip.parentElement,f=g.dataset.f,c=chip.closest('.card');
+    S.v[f]=S.v[f]===chip.dataset.v?'':chip.dataset.v;save();
+    g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.v===S.v[f]));
+    const it=ITEM[c.dataset.id],ex=c.querySelector('.extra');
+    if(ex&&it.extra&&f===it.id)ex.hidden=!it.extra.when.includes(S.v[f]);
+    refreshCard(c);refreshProgress();return;
+  }
+  const same=e.target.closest('.same');
+  if(same){
+    const c=same.closest('.card'),id=c.dataset.id,r=c.querySelector(`[data-f="${id}_R"]`);
+    if(!val(id+'_L'))return;
+    S.v[id+'_R']=S.v[id+'_L'];r.value=S.v[id+'_R'];save();refreshCard(c);refreshProgress();return;
+  }
+  const jump=e.target.closest('[data-jump]');
+  if(jump){
+    const it=ITEM[jump.dataset.jump];go(it.page);
+    const c=$('c-'+it.id);if(c){c.scrollIntoView({block:'center'});const inp=c.querySelector('input,textarea');if(inp)inp.focus({preventScroll:true})}
+    return;
+  }
+  const act=e.target.closest('[data-act]');
+  if(!act)return;
+  const a=act.dataset.act;
+  if(a==='copy')toast(await copyText(exportText())?t().copied:t().copyFail);
+  else if(a==='share'){try{await navigator.share({title:'Body measurements '+S.date,text:exportText()})}catch(err){}}
+  else if(a==='csv'){
+    const url=URL.createObjectURL(new Blob([exportCSV()],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
+    link.href=url;link.download='measurements-'+S.date+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  }else if(a==='clear'&&confirm(t().clearQ)){S.v={};S.date=today();save();go(0);toast(t().cleared)}
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)go(+b.dataset.p)});
+$('prevBtn').addEventListener('click',()=>go(S.page-1));
+$('nextBtn').addEventListener('click',()=>go(S.page+1));
+$('langBtn').addEventListener('click',()=>{S.lang=S.lang==='zh'?'en':'zh';save();render()});
+$('themeBtn').addEventListener('click',()=>{S.theme=THEMES[(THEMES.indexOf(S.theme)+1)%THEMES.length];save();render()});
+
+render();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
